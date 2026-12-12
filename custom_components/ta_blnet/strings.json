@@ -7,7 +7,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Failed to connect",
+      "cannot_connect": "Failed to connect. The BL-NET allows only one login at a time: log out of its web page and try again. Details are in the Home Assistant log.",
       "invalid_auth": "Invalid password"
     },
     "abort": {"already_configured": "Device is already configured"}

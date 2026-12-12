@@ -1,4 +1,6 @@
 """Config flow."""
+import logging
+
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
@@ -7,6 +9,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import DOMAIN
 from .api import AuthError, BlnetApi
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class BlnetConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -24,6 +28,7 @@ class BlnetConfigFlow(ConfigFlow, domain=DOMAIN):
             except AuthError:
                 errors["base"] = "invalid_auth"
             except Exception:  # noqa: BLE001
+                _LOGGER.exception("Cannot connect to BL-NET at %s", host)
                 errors["base"] = "cannot_connect"
             else:
                 return self.async_create_entry(
