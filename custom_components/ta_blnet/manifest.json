@@ -1,0 +1,13 @@
+{
+  "domain": "ta_blnet",
+  "name": "Technische Alternative BL-NET",
+  "codeowners": ["@WieserJulian"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/WieserJulian/-HA-Technische-Alternative",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/WieserJulian/-HA-Technische-Alternative/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
