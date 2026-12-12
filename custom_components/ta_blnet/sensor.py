@@ -1,17 +1,31 @@
-"""Input values, CAN monitor values, analog outputs and mixer state."""
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+"""Input values, CAN monitor values, analog outputs, mixer state and numeric/text items of catalog pages."""
+from homeassistant.components.sensor import SensorDeviceClass as DC, SensorEntity, SensorStateClass
+from homeassistant.const import EntityCategory
 
-from . import BlnetEntity, iter_items
+from . import BlnetEntity, PageEntity, async_setup_pages, iter_items
+from .const import TEXT_GROUPS
 
-DEVICE_CLASS = {"°C": SensorDeviceClass.TEMPERATURE, "V": SensorDeviceClass.VOLTAGE}
+# BL-NET unit -> (device class, HA unit). Anything else (K, %, l/h ...) stays a plain unit.
+UNITS = {"°C": (DC.TEMPERATURE, "°C"), "V": (DC.VOLTAGE, "V"), "kW": (DC.POWER, "kW"), "kWh": (DC.ENERGY, "kWh"),
+         "h": (DC.DURATION, "h"), "Std": (DC.DURATION, "h"), "Min": (DC.DURATION, "min"), "Sek": (DC.DURATION, "s")}
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    c = entry.runtime_data
+    c = entry.runtime_data.fast
     entities = [BlnetSensor(c, node, "inputs", idx, item) for node, idx, item in iter_items(c, "inputs")]
     entities += [BlnetSensor(c, node, "outputs", idx, item) for node, idx, item in iter_items(c, "outputs")
                  if item["kind"] != "digital"]
     async_add_entities(entities)
+    async_setup_pages(entry, async_add_entities,
+                      lambda c, rt, node, pid, item: None if item["param"] or item["kind"] not in ("number", "text")
+                      else PageSensor(c, rt, node, pid, item))
+
+
+def set_unit(entity: SensorEntity, unit: str | None) -> None:
+    device_class, entity._attr_native_unit_of_measurement = UNITS.get(unit, (None, unit))
+    entity._attr_device_class = device_class
+    entity._attr_state_class = (SensorStateClass.TOTAL_INCREASING if device_class == DC.ENERGY
+                                else SensorStateClass.MEASUREMENT)
 
 
 class BlnetSensor(BlnetEntity, SensorEntity):
@@ -22,9 +36,7 @@ class BlnetSensor(BlnetEntity, SensorEntity):
         self._kind, self._idx = kind, idx
         self._numeric = isinstance(item["value"], float)
         if self._numeric:
-            self._attr_native_unit_of_measurement = item["unit"]
-            self._attr_device_class = DEVICE_CLASS.get(item["unit"])
-            self._attr_state_class = SensorStateClass.MEASUREMENT
+            set_unit(self, item["unit"])
 
     @property
     def _item(self):
@@ -43,3 +55,27 @@ class BlnetSensor(BlnetEntity, SensorEntity):
             return item["state"]
         value = item["value"]
         return value if not self._numeric or isinstance(value, float) else None
+
+
+class PageSensor(PageEntity, SensorEntity):
+    """Numbers on fast pages are plain sensors; text and slow-page values are opt-in diagnostics."""
+
+    def __init__(self, coordinator, rt, node, pid, item):
+        super().__init__(coordinator, rt, node, pid, item)
+        self._numeric = item["kind"] == "number"
+        if self._numeric:
+            set_unit(self, item["unit"])
+            enabled = coordinator.fast
+        else:
+            self._attr_icon = "mdi:text"
+            enabled = self.group in TEXT_GROUPS
+        self._attr_entity_registry_enabled_default = enabled
+        if not self._numeric or not coordinator.fast:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self):
+        item = self._item
+        if item is None:
+            return None
+        return item["value"] if self._numeric else item["text"]

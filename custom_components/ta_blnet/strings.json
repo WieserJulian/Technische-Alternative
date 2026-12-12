@@ -3,13 +3,57 @@
     "step": {
       "user": {
         "title": "Technische Alternative BL-NET",
-        "data": {"host": "Host", "password": "Expert password"}
+        "description": "Enter the address of the BL-NET and its expert password. The BL-NET allows only one login at a time, so log out of its web page first.",
+        "data": {
+          "host": "Host",
+          "password": "Expert password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate BL-NET",
+        "description": "The password for the BL-NET at {host} was rejected. Enter the current expert password.",
+        "data": {
+          "password": "Expert password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure BL-NET",
+        "data": {
+          "host": "Host",
+          "password": "Expert password"
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect. The BL-NET allows only one login at a time: log out of its web page and try again. Details are in the Home Assistant log.",
       "invalid_auth": "Invalid password"
     },
-    "abort": {"already_configured": "Device is already configured"}
+    "abort": {
+      "already_configured": "Device is already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Reconfiguration was successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BL-NET polling",
+        "description": "Inputs, outputs and function values are read often; the remaining parameter pages (settings, time programs, network ...) are read less often. Every read blocks the BL-NET's web login for a moment.",
+        "data": {
+          "fast_interval": "Update interval for measured values (seconds)",
+          "slow_interval": "Update interval for parameters (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "rescan": {
+        "name": "Rescan controller"
+      },
+      "refresh": {
+        "name": "Refresh parameters"
+      }
+    }
   }
 }

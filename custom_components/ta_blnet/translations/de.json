@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Technische Alternative BL-NET",
+        "description": "Adresse des BL-NET und das Experten-Passwort eingeben. Das BL-NET erlaubt nur eine Anmeldung gleichzeitig - bitte vorher in der Weboberfläche abmelden.",
+        "data": {
+          "host": "Host",
+          "password": "Experten-Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "BL-NET erneut anmelden",
+        "description": "Das Passwort für das BL-NET unter {host} wurde abgelehnt. Bitte das aktuelle Experten-Passwort eingeben.",
+        "data": {
+          "password": "Experten-Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "BL-NET neu konfigurieren",
+        "data": {
+          "host": "Host",
+          "password": "Experten-Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Das BL-NET erlaubt nur eine Anmeldung gleichzeitig: in der Weboberfläche abmelden und erneut versuchen. Details stehen im Home-Assistant-Protokoll.",
+      "invalid_auth": "Ungültiges Passwort"
+    },
+    "abort": {
+      "already_configured": "Das Gerät ist bereits eingerichtet",
+      "reauth_successful": "Die erneute Anmeldung war erfolgreich",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "BL-NET Abfrageintervalle",
+        "description": "Eingänge, Ausgänge und Funktionswerte werden häufig gelesen; die übrigen Parameterseiten (Einstellungen, Zeitprogramme, Netzwerk ...) seltener. Jede Abfrage blockiert kurz die Weblogin-Sitzung des BL-NET.",
+        "data": {
+          "fast_interval": "Aktualisierung der Messwerte (Sekunden)",
+          "slow_interval": "Aktualisierung der Parameter (Minuten)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "rescan": {
+        "name": "Regler neu einlesen"
+      },
+      "refresh": {
+        "name": "Parameter aktualisieren"
+      }
+    }
+  }
+}
